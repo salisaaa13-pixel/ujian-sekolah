@@ -1,94 +1,88 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hasil Ujian - Admin</title>
+@extends('layouts.admin')
 
-    <link rel="stylesheet" href="{{ asset('css/admin-hasil.css') }}">
-</head>
-<body>
+@section('title', 'Hasil Ujian')
+@section('breadcrumb', 'Dashboard / Hasil Ujian')
+@section('page-heading', 'Hasil Ujian')
+@section('page-description', 'Pantau nilai dan hasil pengerjaan ujian siswa.')
 
-<div class="container">
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/admin-hasil.css') }}">
+@endpush
 
-    <div class="header">
-        <div>
-            <h1>Hasil Ujian</h1>
-            <p>Kelola dan pantau hasil ujian seluruh siswa.</p>
-        </div>
+@section('content')
 
-        <a href="{{ route('admin.dashboard') }}" class="btn-back">
-            Kembali ke Dashboard
-        </a>
-    </div>
+<div class="hasil-page">
 
-    @if(session('success'))
-        <div class="alert success">
-            {{ session('success') }}
-        </div>
-    @endif
+    {{-- Statistik hasil ujian --}}
+    <div class="hasil-statistik">
 
-    <div class="statistik">
-
-        <div class="stat-card">
-            <div class="stat-icon blue">
-                <i class="symbol">▤</i>
+        <div class="hasil-stat-card">
+            <div class="hasil-stat-icon icon-blue">
+                <i class="fa-solid fa-file-lines"></i>
             </div>
             <div>
                 <p>Total Hasil Ujian</p>
-                <h2>{{ $totalHasil }}</h2>
+                <h3>{{ $totalHasil }}</h3>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon green">
-                <i class="symbol">✓</i>
+        <div class="hasil-stat-card">
+            <div class="hasil-stat-icon icon-green">
+                <i class="fa-solid fa-circle-check"></i>
             </div>
             <div>
                 <p>Ujian Selesai</p>
-                <h2>{{ $totalSelesai }}</h2>
+                <h3>{{ $totalSelesai }}</h3>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon orange">
-                <i class="symbol">★</i>
+        <div class="hasil-stat-card">
+            <div class="hasil-stat-icon icon-orange">
+                <i class="fa-solid fa-chart-line"></i>
             </div>
             <div>
-                <p>Rata-rata Nilai</p>
-                <h2>{{ number_format($rataRata, 2, ',', '.') }}</h2>
+                <p>Nilai Rata-rata</p>
+                <h3>{{ number_format($rataRata, 2, ',', '.') }}</h3>
             </div>
         </div>
 
     </div>
 
-    <div class="content-card">
+    {{-- Tabel hasil ujian --}}
+    <div class="hasil-card">
 
-        <div class="content-title">
+        <div class="hasil-card-header">
             <div>
-                <h2>Daftar Hasil Ujian Siswa</h2>
-                <p>Informasi nilai dan riwayat pengerjaan ujian.</p>
+                <h3>Daftar Hasil Ujian</h3>
+                <p>Informasi nilai dan status pengerjaan ujian siswa.</p>
+            </div>
+
+            <div class="hasil-header-icon">
+                <i class="fa-solid fa-chart-column"></i>
             </div>
         </div>
 
-        <form action="{{ route('admin.hasil.index') }}" method="GET" class="filter-form">
+        {{-- Filter dan pencarian --}}
+        <form action="{{ route('admin.hasil.index') }}" method="GET" class="hasil-filter">
 
-            <div class="search-box">
+            <div class="hasil-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
                 <input
                     type="text"
                     name="cari"
-                    placeholder="Cari nama, NIS, atau kelas siswa..."
                     value="{{ request('cari') }}"
+                    placeholder="Cari nama siswa atau NIS..."
                 >
             </div>
 
             <select name="ujian_id">
                 <option value="">Semua Ujian</option>
-
                 @foreach($ujians as $ujian)
-                    <option value="{{ $ujian->id }}"
-                        {{ request('ujian_id') == $ujian->id ? 'selected' : '' }}>
+                    <option
+                        value="{{ $ujian->id }}"
+                        {{ request('ujian_id') == $ujian->id ? 'selected' : '' }}
+                    >
                         {{ $ujian->nama_ujian }}
                     </option>
                 @endforeach
@@ -96,15 +90,18 @@
 
             <select name="status">
                 <option value="">Semua Status</option>
-                <option value="mulai" {{ request('status') == 'mulai' ? 'selected' : '' }}>
-                    Mulai
-                </option>
                 <option value="selesai" {{ request('status') == 'selesai' ? 'selected' : '' }}>
                     Selesai
                 </option>
+                <option value="belum" {{ request('status') == 'belum' ? 'selected' : '' }}>
+                    Belum Selesai
+                </option>
             </select>
 
-            <button type="submit" class="btn-filter">Filter</button>
+            <button type="submit" class="btn-filter">
+                <i class="fa-solid fa-filter"></i>
+                Filter
+            </button>
 
             <a href="{{ route('admin.hasil.index') }}" class="btn-reset">
                 Reset
@@ -112,15 +109,16 @@
 
         </form>
 
-        <div class="table-wrapper">
-            <table>
+        {{-- Tabel --}}
+        <div class="hasil-table-wrapper">
+            <table class="hasil-table">
                 <thead>
                     <tr>
-                        <th>No</th>
+                        <th>No.</th>
                         <th>Nama Siswa</th>
                         <th>NIS</th>
                         <th>Kelas</th>
-                        <th>Nama Ujian</th>
+                        <th>Ujian</th>
                         <th>Mata Pelajaran</th>
                         <th>Nilai</th>
                         <th>Benar</th>
@@ -136,53 +134,67 @@
                             <td>{{ $hasils->firstItem() + $index }}</td>
 
                             <td>
-                                <strong>
-                                    {{ $hasil->siswa->nama ?? '-' }}
-                                </strong>
+                                <div class="hasil-siswa">
+                                    <div class="hasil-avatar">
+                                        {{ strtoupper(substr($hasil->siswa->nama ?? '-', 0, 1)) }}
+                                    </div>
+                                    <strong>{{ $hasil->siswa->nama ?? '-' }}</strong>
+                                </div>
                             </td>
 
                             <td>{{ $hasil->siswa->nis ?? '-' }}</td>
 
-                            <td>{{ $hasil->siswa->kelas ?? '-' }}</td>
-
-                            <td>{{ $hasil->ujian->nama_ujian ?? '-' }}</td>
-
                             <td>
-                                {{ $hasil->ujian->mapel->nama_mapel ?? '-' }}
-                            </td>
-
-                            <td>
-                                <span class="nilai">
-                                    {{ number_format($hasil->nilai, 2, ',', '.') }}
+                                <span class="hasil-kelas">
+                                    {{ $hasil->siswa->kelas ?? '-' }}
                                 </span>
                             </td>
 
-                            <td>{{ $hasil->jumlah_benar }}</td>
+                            <td>{{ $hasil->ujian->nama_ujian ?? '-' }}</td>
 
-                            <td>{{ $hasil->jumlah_salah }}</td>
+                            <td>{{ $hasil->ujian->mapel->nama_mapel ?? '-' }}</td>
 
                             <td>
-                                @if($hasil->waktu_selesai)
-                                    <span class="status selesai">Selesai</span>
-                                @else
-                                    <span class="status mulai">
-                                        {{ ucfirst($hasil->status) }}
-                                    </span>
-                                @endif
+                                <span class="hasil-nilai">
+                                    {{ $hasil->nilai ?? '-' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="angka-benar">
+                                    {{ $hasil->jumlah_benar ?? 0 }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="angka-salah">
+                                    {{ $hasil->jumlah_salah ?? 0 }}
+                                </span>
+                            </td>
+
+                            <td>
+                                @php
+                                    $statusHasil = strtolower($hasil->status ?? 'belum');
+                                @endphp
+
+                                <span class="hasil-status status-{{ $statusHasil }}">
+                                    <span class="status-dot"></span>
+                                    {{ ucfirst($statusHasil) }}
+                                </span>
                             </td>
 
                             <td>
                                 {{ $hasil->waktu_selesai
-                                    ? $hasil->waktu_selesai->format('d-m-Y H:i')
+                                    ? \Carbon\Carbon::parse($hasil->waktu_selesai)->format('d-m-Y H:i')
                                     : '-' }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="empty">
-                                <div class="empty-icon">▤</div>
-                                <strong>Belum Ada Hasil Ujian</strong>
-                                <p>Data hasil ujian siswa akan muncul di sini.</p>
+                            <td colspan="11" class="hasil-empty">
+                                <i class="fa-solid fa-chart-simple"></i>
+                                <strong>Belum ada hasil ujian</strong>
+                                <span>Hasil ujian siswa akan ditampilkan di sini.</span>
                             </td>
                         </tr>
                     @endforelse
@@ -190,13 +202,15 @@
             </table>
         </div>
 
-        <div class="pagination">
-            {{ $hasils->links() }}
-        </div>
+        {{-- Pagination --}}
+        @if($hasils->hasPages())
+            <div class="hasil-pagination">
+                {{ $hasils->withQueryString()->links() }}
+            </div>
+        @endif
 
     </div>
 
 </div>
 
-</body>
-</html>
+@endsection

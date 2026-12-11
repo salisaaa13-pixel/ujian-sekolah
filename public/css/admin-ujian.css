@@ -1,0 +1,283 @@
+
+.ujian-page {
+    width: 100%;
+}
+
+.ujian-card {
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 18px rgba(20, 47, 85, 0.05);
+}
+
+.ujian-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.ujian-card-header h3 {
+    color: #19375f;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.ujian-card-header p {
+    color: #8994a5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.btn-add-ujian {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    background: linear-gradient(135deg, #102b53, #1d477e);
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.btn-add-ujian:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(16, 43, 83, 0.2);
+}
+
+.ujian-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ujian-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+}
+
+.ujian-table thead {
+    background: #f4f7fb;
+}
+
+.ujian-table th {
+    padding: 15px 13px;
+    text-align: left;
+    color: #63728a;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e9edf3;
+}
+
+.ujian-table td {
+    padding: 15px 13px;
+    color: #46566d;
+    font-size: 13px;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+}
+
+.ujian-table tbody tr:hover {
+    background: #f9fbfe;
+}
+
+.ujian-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #263b59;
+    white-space: nowrap;
+}
+
+.ujian-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf1fb;
+    color: #315f9b;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.durasi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    background: #f1f4f8;
+    color: #5b6c83;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-draft {
+    background: #f0f1f3;
+    color: #687384;
+}
+
+.status-aktif,
+.status-active {
+    background: #e6f7ed;
+    color: #21834e;
+}
+
+.status-selesai,
+.status-completed {
+    background: #eaf1fc;
+    color: #315f9b;
+}
+
+.ujian-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ujian-actions form {
+    margin: 0;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.btn-edit {
+    background: #eaf2ff;
+    color: #2862a8;
+}
+
+.btn-edit:hover {
+    background: #2862a8;
+    color: #fff;
+}
+
+.btn-delete {
+    background: #fff0f0;
+    color: #d34545;
+}
+
+.btn-delete:hover {
+    background: #d34545;
+    color: #fff;
+}
+
+.no-action {
+    color: #a0a9b6;
+    font-size: 12px;
+}
+
+.empty-data {
+    text-align: center !important;
+    padding: 45px 15px !important;
+}
+
+.empty-data i {
+    display: block;
+    color: #aab6c7;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.empty-data strong,
+.empty-data span {
+    display: block;
+}
+
+.empty-data strong {
+    color: #42536b;
+    margin-bottom: 5px;
+}
+
+.empty-data span {
+    color: #98a2b1;
+    font-size: 12px;
+}
+
+.ujian-pagination {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+.ujian-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.success-alert {
+    background: #e8f7ee;
+    color: #187343;
+    border: 1px solid #c5ead3;
+}
+
+.error-alert {
+    background: #fff0f0;
+    color: #bd3030;
+    border: 1px solid #f4cccc;
+}
+
+.error-alert ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+@media (max-width: 700px) {
+    .ujian-card {
+        padding: 16px;
+    }
+
+    .ujian-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .btn-add-ujian {
+        width: 100%;
+    }
+}

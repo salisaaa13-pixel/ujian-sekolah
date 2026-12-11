@@ -6,156 +6,192 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Guru - Aplikasi Ujian</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #f1f4f9;
-            color: #26354a;
-        }
-
-        .sidebar {
-            width: 250px;
-            height: 100vh;
-            background: #102b53;
-            color: white;
-            position: fixed;
-            padding: 25px 20px;
-        }
-
-        .sidebar h2 {
-            margin-bottom: 35px;
-            font-size: 21px;
-        }
-
-        .sidebar a {
-            display: block;
-            color: white;
-            text-decoration: none;
-            padding: 14px;
-            border-radius: 7px;
-            margin-bottom: 8px;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: #24558c;
-        }
-
-        .main {
-            margin-left: 250px;
-            padding: 30px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
-
-        .welcome, .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-
-        .welcome h2, .card h3 {
-            color: #102b53;
-            margin-bottom: 10px;
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-
-        .logout {
-            background: #dc3545;
-            color: white;
-            border: none;
-            padding: 11px 18px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        @media (max-width: 700px) {
-            .sidebar {
-                width: 100%;
-                height: auto;
-                position: relative;
-            }
-
-            .main {
-                margin-left: 0;
-                padding: 20px;
-            }
-
-            .cards {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/dashboard-guru.css') }}">
 </head>
 
 <body>
 
-    <div class="sidebar">
-        <h2>APLIKASI UJIAN</h2>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">AU</div>
+            <div>
+                <h2>APLIKASI UJIAN</h2>
+                <span>Panel Guru</span>
+            </div>
+        </div>
 
-        <a href="{{ route('guru.dashboard') }}" class="active">Dashboard</a>
-        <a href="{{ route('guru.siswa') }}">Data Siswa</a>
-        <a href="{{ route('guru.mapel') }}">Mata Pelajaran</a>
-        <a href="{{ route('guru.ujian') }}">Data Ujian</a>
-        <a href="{{ route('guru.hasil') }}">Hasil Ujian</a>
-    </div>
+        <div class="menu-label">MENU UTAMA</div>
 
-    <div class="main">
+        <nav class="nav-menu">
+            <a href="{{ route('guru.dashboard') }}" class="nav-link active">
+                <span class="nav-icon">⌂</span>
+                <span>Dashboard</span>
+            </a>
 
-        <div class="topbar">
-            <h2>Dashboard Guru</h2>
+            <a href="{{ route('guru.siswa') }}" class="nav-link">
+                <span class="nav-icon">♙</span>
+                <span>Data Siswa</span>
+            </a>
+
+            <a href="{{ route('guru.mapel') }}" class="nav-link">
+                <span class="nav-icon">▤</span>
+                <span>Mata Pelajaran</span>
+            </a>
+
+            <a href="{{ route('guru.ujian') }}" class="nav-link">
+                <span class="nav-icon">▣</span>
+                <span>Data Ujian</span>
+            </a>
+
+            <a href="{{ route('guru.hasil') }}" class="nav-link">
+                <span class="nav-icon">▥</span>
+                <span>Hasil Ujian</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-profile">
+                <div class="profile-avatar">
+                    {{ strtoupper(substr(Auth::user()->name ?? 'G', 0, 1)) }}
+                </div>
+                <div class="profile-info">
+                    <strong>{{ Auth::user()->name }}</strong>
+                    <span>Guru</span>
+                </div>
+            </div>
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="logout">Logout</button>
+                <button type="submit" class="logout-button">
+                    <span>⇥</span> Keluar
+                </button>
             </form>
         </div>
+    </aside>
 
-        <div class="welcome">
-            <h2>Selamat Datang, {{ Auth::user()->name }}!</h2>
-            <p>Anda berhasil login ke sistem Aplikasi Ujian sebagai Guru.</p>
-        </div>
+    <main class="main-content">
 
-        <div class="cards">
-            <div class="card">
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Halaman / Dashboard</div>
+                <h1>Dashboard Guru</h1>
+                <p class="topbar-description">
+                    Kelola aktivitas pembelajaran dan pelaksanaan ujian.
+                </p>
+            </div>
+
+            <div class="topbar-user">
+                <div class="topbar-avatar">
+                    {{ strtoupper(substr(Auth::user()->name ?? 'G', 0, 1)) }}
+                </div>
+                <div>
+                    <strong>{{ Auth::user()->name }}</strong>
+                    <span>Guru</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-card">
+            <div class="welcome-content">
+                <span class="welcome-label">SELAMAT DATANG</span>
+                <h2>Halo, {{ Auth::user()->name }}!</h2>
+                <p>
+                    Selamat datang di panel guru Aplikasi Ujian.
+                    Pantau dan kelola kegiatan ujian siswa dengan mudah
+                    melalui halaman ini.
+                </p>
+            </div>
+
+            <div class="welcome-illustration">
+                <div class="illustration-circle">
+                    <span>▣</span>
+                </div>
+                <div class="illustration-small one"></div>
+                <div class="illustration-small two"></div>
+            </div>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <h2>Menu Pengelolaan</h2>
+                <p>Pilih menu untuk mengelola data dan aktivitas ujian.</p>
+            </div>
+        </section>
+
+        <section class="menu-cards">
+
+            <div class="menu-card blue">
+                <div class="card-top">
+                    <div class="card-icon">♙</div>
+                    <span class="card-number">01</span>
+                </div>
                 <h3>Data Siswa</h3>
-                <p>Kelola data siswa yang mengikuti ujian.</p>
+                <p>
+                    Lihat dan kelola informasi siswa yang mengikuti
+                    kegiatan ujian.
+                </p>
+                <div class="card-footer">
+                    <span>Pengelolaan siswa</span>
+                    <span class="card-arrow">→</span>
+                </div>
             </div>
 
-            <div class="card">
+            <div class="menu-card purple">
+                <div class="card-top">
+                    <div class="card-icon">▤</div>
+                    <span class="card-number">02</span>
+                </div>
                 <h3>Mata Pelajaran</h3>
-                <p>Kelola mata pelajaran yang tersedia.</p>
+                <p>
+                    Lihat informasi mata pelajaran yang tersedia
+                    dalam sistem.
+                </p>
+                <div class="card-footer">
+                    <span>Informasi pelajaran</span>
+                    <span class="card-arrow">→</span>
+                </div>
             </div>
 
-            <div class="card">
+            <div class="menu-card orange">
+                <div class="card-top">
+                    <div class="card-icon">▣</div>
+                    <span class="card-number">03</span>
+                </div>
                 <h3>Data Ujian</h3>
-                <p>Buat dan kelola ujian untuk siswa.</p>
+                <p>
+                    Pantau dan kelola ujian yang akan dilaksanakan
+                    oleh siswa.
+                </p>
+                <div class="card-footer">
+                    <span>Pengelolaan ujian</span>
+                    <span class="card-arrow">→</span>
+                </div>
             </div>
 
-            <div class="card">
+            <div class="menu-card green">
+                <div class="card-top">
+                    <div class="card-icon">▥</div>
+                    <span class="card-number">04</span>
+                </div>
                 <h3>Hasil Ujian</h3>
-                <p>Lihat nilai dan hasil ujian siswa.</p>
+                <p>
+                    Lihat hasil pengerjaan dan nilai ujian
+                    yang diperoleh siswa.
+                </p>
+                <div class="card-footer">
+                    <span>Rekapitulasi nilai</span>
+                    <span class="card-arrow">→</span>
+                </div>
             </div>
-        </div>
 
-    </div>
+        </section>
+
+        <footer class="footer">
+            <span>© {{ date('Y') }} Aplikasi Ujian</span>
+            <span>Panel Guru</span>
+        </footer>
+
+    </main>
 
 </body>
 </html>
