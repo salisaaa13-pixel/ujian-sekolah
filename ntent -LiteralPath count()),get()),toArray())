@@ -1,0 +1,113 @@
+[1mdiff --git a/routes/web.php b/routes/web.php[m
+[1mindex 86a06c5..7c5347f 100644[m
+[1m--- a/routes/web.php[m
+[1m+++ b/routes/web.php[m
+[36m@@ -1,7 +1,107 @@[m
+ <?php[m
+ [m
+ use Illuminate\Support\Facades\Route;[m
+[32m+[m[32muse App\Http\Controllers\AuthController;[m
+[32m+[m[32muse App\Http\Controllers\GuruController;[m
+[32m+[m[32muse App\Http\Controllers\DashboardController;[m
+[32m+[m[32muse App\Http\Controllers\SiswaController;[m
+ [m
+[32m+[m[32m// =========================================[m
+[32m+[m[32m// HALAMAN LOGIN[m
+[32m+[m[32m// =========================================[m
+ Route::get('/', function () {[m
+[31m-    return view('welcome');[m
+[32m+[m[32m    return view('auth.login');[m
+[32m+[m[32m})->name('login');[m
+[32m+[m
+[32m+[m[32m// =========================================[m
+[32m+[m[32m// PROSES LOGIN[m
+[32m+[m[32m// =========================================[m
+[32m+[m[32mRoute::post('/login/admin', [AuthController::class, 'loginAdmin'])[m
+[32m+[m[32m    ->name('login.admin');[m
+[32m+[m
+[32m+[m[32mRoute::post('/login/guru', [AuthController::class, 'loginGuru'])[m
+[32m+[m[32m    ->name('login.guru');[m
+[32m+[m
+[32m+[m[32mRoute::post('/login/siswa', [AuthController::class, 'loginSiswa'])[m
+[32m+[m[32m    ->name('login.siswa');[m
+[32m+[m
+[32m+[m[32m// =========================================[m
+[32m+[m[32m// ROUTE SETELAH LOGIN[m
+[32m+[m[32m// =========================================[m
+[32m+[m[32mRoute::middleware(['auth'])->group(function () {[m
+[32m+[m
+[32m+[m[32m    // LOGOUT[m
+[32m+[m[32m    Route::post('/logout', [AuthController::class, 'logout'])[m
+[32m+[m[32m        ->name('logout');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // DASHBOARD ADMIN[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/admin/dashboard', function () {[m
+[32m+[m
+[32m+[m[32m        if (auth()->user()->role !== 'admin') {[m
+[32m+[m[32m            abort(403, 'Halaman ini hanya untuk Admin.');[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return view('admin.dashboard');[m
+[32m+[m
+[32m+[m[32m    })->name('admin.dashboard');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // DASHBOARD GURU[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/guru/dashboard', [DashboardController::class, 'guru'])[m
+[32m+[m[32m        ->name('guru.dashboard');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // DATA SISWA[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/guru/siswa', [GuruController::class, 'indexSiswa'])[m
+[32m+[m[32m        ->name('guru.siswa');[m
+[32m+[m
+[32m+[m[32m    Route::get('/guru/siswa/tambah', [GuruController::class, 'createSiswa'])[m
+[32m+[m[32m        ->name('guru.siswa.create');[m
+[32m+[m
+[32m+[m[32m    Route::post('/guru/siswa', [GuruController::class, 'storeSiswa'])[m
+[32m+[m[32m        ->name('guru.siswa.store');[m
+[32m+[m
+[32m+[m[32m    Route::get('/guru/siswa/{id}/edit', [GuruController::class, 'editSiswa'])[m
+[32m+[m[32m        ->name('guru.siswa.edit');[m
+[32m+[m
+[32m+[m[32m    Route::put('/guru/siswa/{id}', [GuruController::class, 'updateSiswa'])[m
+[32m+[m[32m        ->name('guru.siswa.update');[m
+[32m+[m
+[32m+[m[32m    Route::delete('/guru/siswa/{id}', [GuruController::class, 'destroySiswa'])[m
+[32m+[m[32m        ->name('guru.siswa.destroy');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // DATA MATA PELAJARAN[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/guru/mapel', [GuruController::class, 'indexMapel'])[m
+[32m+[m[32m        ->name('guru.mapel');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // DATA UJIAN[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/guru/ujian', [GuruController::class, 'indexUjian'])[m
+[32m+[m[32m        ->name('guru.ujian');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // HASIL UJIAN GURU[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/guru/hasil', [GuruController::class, 'indexHasil'])[m
+[32m+[m[32m        ->name('guru.hasil');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // DASHBOARD SISWA[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/siswa/dashboard', [DashboardController::class, 'siswa'])[m
+[32m+[m[32m        ->name('siswa.dashboard');[m
+[32m+[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    // PETUNJUK UJIAN SISWA[m
+[32m+[m[32m    // =====================================[m
+[32m+[m[32m    Route::get('/siswa/ujian/{id}/petunjuk', [SiswaController::class, 'petunjukUjian'])[m
+[32m+[m[32m        ->name('siswa.ujian.petunjuk');[m
+[32m+[m
+ });[m
