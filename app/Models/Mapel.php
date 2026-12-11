@@ -13,11 +13,17 @@ class Mapel extends Model
         'nama_mapel',
         'deskripsi',
         'guru_id',
+        'tenant_id',
     ];
 
     public function guru(): BelongsTo
     {
         return $this->belongsTo(Guru::class);
+    }
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
     }
 
     public function ujians(): HasMany

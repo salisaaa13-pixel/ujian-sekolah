@@ -34,7 +34,6 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        // Daftar ujian akan dihubungkan dengan penugasan siswa.
         $ujians = collect();
 
         return view('siswa.dashboard', compact(

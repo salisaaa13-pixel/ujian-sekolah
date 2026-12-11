@@ -18,6 +18,7 @@ class Ujian extends Model
         'durasi_menit',
         'status',
         'acak_soal',
+        'tenant_id',
     ];
 
     protected function casts(): array
@@ -37,6 +38,11 @@ class Ujian extends Model
     public function guru(): BelongsTo
     {
         return $this->belongsTo(Guru::class);
+    }
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
     }
 
     public function soals(): HasMany

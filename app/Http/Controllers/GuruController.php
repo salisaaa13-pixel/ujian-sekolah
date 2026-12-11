@@ -23,9 +23,20 @@ class GuruController extends Controller
         }
     }
 
-    // =========================================
+    private function guruLogin(): Guru
+    {
+        $this->periksaGuru();
+
+        $guru = Auth::user()->guru;
+
+        if (!$guru) {
+            abort(403, 'Profil Guru belum tersedia.');
+        }
+
+        return $guru;
+    }
+
     // DATA SISWA
-    // =========================================
 
     public function indexSiswa(Request $request)
     {
@@ -128,9 +139,11 @@ class GuruController extends Controller
                 'jurusan' => $data['jurusan'],
             ]);
 
-            $siswa->user->update([
-                'name' => $data['nama'],
-            ]);
+            if ($siswa->user) {
+                $siswa->user->update([
+                    'name' => $data['nama'],
+                ]);
+            }
         });
 
         return redirect()->route('guru.siswa')
@@ -149,134 +162,91 @@ class GuruController extends Controller
         }
 
         DB::transaction(function () use ($siswa) {
-            $siswa->user->delete();
+            if ($siswa->user) {
+                $siswa->user->delete();
+            } else {
+                $siswa->delete();
+            }
         });
 
         return redirect()->route('guru.siswa')
             ->with('success', 'Data siswa berhasil dihapus.');
     }
 
-    // =========================================
     // MATA PELAJARAN
-    // =========================================
 
     public function indexMapel()
     {
-        $this->periksaGuru();
+        $guru = $this->guruLogin();
 
         $mapels = Mapel::with('guru')
+            ->where('guru_id', $guru->id)
             ->orderBy('nama_mapel')
             ->get();
 
         return view('guru.mapel.index', compact('mapels'));
     }
 
+    // Pengelolaan mapel hanya untuk admin.
+
     public function createMapel()
     {
-        $this->periksaGuru();
-
-        $gurus = Guru::orderBy('nama')->get();
-
-        return view('guru.mapel.create', compact('gurus'));
+        $this->guruLogin();
+        abort(403, 'Guru tidak memiliki akses untuk menambahkan Mapel.');
     }
 
     public function storeMapel(Request $request)
     {
-        $this->periksaGuru();
-
-        $data = $request->validate([
-            'kode_mapel' => [
-                'required',
-                'string',
-                'max:50',
-                'unique:mapels,kode_mapel',
-            ],
-            'nama_mapel' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'guru_id' => ['nullable', 'exists:gurus,id'],
-        ]);
-
-        Mapel::create($data);
-
-        return redirect()->route('guru.mapel')
-            ->with('success', 'Mata pelajaran berhasil ditambahkan.');
+        $this->guruLogin();
+        abort(403, 'Guru tidak memiliki akses untuk menambahkan Mapel.');
     }
 
     public function editMapel($id)
     {
-        $this->periksaGuru();
-
-        $mapel = Mapel::findOrFail($id);
-        $gurus = Guru::orderBy('nama')->get();
-
-        return view('guru.mapel.edit', compact('mapel', 'gurus'));
+        $this->guruLogin();
+        abort(403, 'Guru tidak memiliki akses untuk mengedit Mapel.');
     }
 
     public function updateMapel(Request $request, $id)
     {
-        $this->periksaGuru();
-
-        $mapel = Mapel::findOrFail($id);
-
-        $data = $request->validate([
-            'kode_mapel' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('mapels', 'kode_mapel')->ignore($mapel->id),
-            ],
-            'nama_mapel' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'guru_id' => ['nullable', 'exists:gurus,id'],
-        ]);
-
-        $mapel->update($data);
-
-        return redirect()->route('guru.mapel')
-            ->with('success', 'Mata pelajaran berhasil diperbarui.');
+        $this->guruLogin();
+        abort(403, 'Guru tidak memiliki akses untuk mengubah Mapel.');
     }
 
     public function destroyMapel($id)
     {
-        $this->periksaGuru();
-
-        $mapel = Mapel::findOrFail($id);
-
-        if ($mapel->ujians()->exists()) {
-            return redirect()->route('guru.mapel')
-                ->with('error', 'Mata pelajaran tidak dapat dihapus karena sudah digunakan pada ujian.');
-        }
-
-        $mapel->delete();
-
-        return redirect()->route('guru.mapel')
-            ->with('success', 'Mata pelajaran berhasil dihapus.');
+        $this->guruLogin();
+        abort(403, 'Guru tidak memiliki akses untuk menghapus Mapel.');
     }
 
-    // =========================================
     // DATA UJIAN
-    // =========================================
 
     public function indexUjian()
     {
-        $this->periksaGuru();
+        $guru = $this->guruLogin();
 
         $ujians = Ujian::with(['mapel', 'guru'])
+            ->whereHas('mapel', function ($query) use ($guru) {
+                $query->where('guru_id', $guru->id);
+            })
             ->orderByDesc('id')
             ->get();
 
         return view('guru.ujian.index', compact('ujians'));
     }
 
-    // =========================================
     // HASIL UJIAN
-    // =========================================
 
     public function indexHasil()
     {
-        $this->periksaGuru();
+        $guru = $this->guruLogin();
 
         $hasils = HasilUjian::with(['ujian.mapel', 'siswa'])
+            ->whereHas('ujian', function ($query) use ($guru) {
+                $query->whereHas('mapel', function ($mapelQuery) use ($guru) {
+                    $mapelQuery->where('guru_id', $guru->id);
+                });
+            })
             ->orderByDesc('id')
             ->get();
 

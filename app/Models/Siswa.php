@@ -15,11 +15,17 @@ class Siswa extends Model
         'nomor_absen',
         'kelas',
         'jurusan',
+        'tenant_id',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
     }
 
     public function hasilUjians(): HasMany

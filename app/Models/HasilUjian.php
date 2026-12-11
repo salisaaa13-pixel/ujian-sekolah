@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HasilUjian extends Model
 {
+    protected $table = 'hasil_ujians';
+
     protected $fillable = [
         'ujian_id',
         'siswa_id',
@@ -22,6 +24,7 @@ class HasilUjian extends Model
     protected function casts(): array
     {
         return [
+            'nilai' => 'decimal:2',
             'waktu_mulai' => 'datetime',
             'waktu_selesai' => 'datetime',
         ];
