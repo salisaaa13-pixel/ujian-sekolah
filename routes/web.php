@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,6 +6,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PlatformAuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GuruController;
+use App\Http\Controllers\SiswaController;
 
 use App\Http\Controllers\AdminGuruController;
 use App\Http\Controllers\AdminSiswaController;
@@ -14,24 +15,12 @@ use App\Http\Controllers\AdminMapelController;
 use App\Http\Controllers\AdminUjianController;
 use App\Http\Controllers\AdminHasilUjianController;
 
-use App\Http\Controllers\GuruController;
-
-/*
-|--------------------------------------------------------------------------
-| HALAMAN LOGIN
-|--------------------------------------------------------------------------
-*/
-
+// HALAMAN LOGIN
 Route::get('/', function () {
     return view('auth.login');
 })->name('login');
 
-/*
-|--------------------------------------------------------------------------
-| PROSES LOGIN
-|--------------------------------------------------------------------------
-*/
-
+// PROSES LOGIN
 Route::post('/login/admin', [AuthController::class, 'loginAdmin'])
     ->name('login.admin');
 
@@ -41,53 +30,27 @@ Route::post('/login/guru', [AuthController::class, 'loginGuru'])
 Route::post('/login/siswa', [AuthController::class, 'loginSiswa'])
     ->name('login.siswa');
 
-/*
-|--------------------------------------------------------------------------
-| LOGIN PLATFORM
-|--------------------------------------------------------------------------
-*/
-
+// LOGIN PLATFORM
 Route::get('/platform/login', [PlatformAuthController::class, 'showLogin'])
     ->name('platform.login');
 
 Route::post('/platform/login', [PlatformAuthController::class, 'login'])
     ->name('platform.login.process');
 
-/*
-|--------------------------------------------------------------------------
-| ROUTE SETELAH LOGIN
-|--------------------------------------------------------------------------
-*/
-
+// ROUTE SETELAH LOGIN
 Route::middleware('auth')->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | LOGOUT
-    |--------------------------------------------------------------------------
-    */
-
+    // LOGOUT
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD ADMIN
-    |--------------------------------------------------------------------------
-    */
-
+    // DASHBOARD ADMIN
     Route::get('/admin/dashboard', function () {
-        abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
-
+        abort_unless(Auth::user()->role === 'admin', 403);
         return view('admin.dashboard');
     })->name('admin.dashboard');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA GURU ADMIN
-    |--------------------------------------------------------------------------
-    */
-
+    // DATA GURU ADMIN
     Route::get('/admin/guru', [AdminGuruController::class, 'index'])
         ->name('admin.guru.index');
 
@@ -106,12 +69,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/guru/{id}', [AdminGuruController::class, 'destroy'])
         ->name('admin.guru.destroy');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA SISWA ADMIN
-    |--------------------------------------------------------------------------
-    */
-
+    // DATA SISWA ADMIN
     Route::get('/admin/siswa', [AdminSiswaController::class, 'index'])
         ->name('admin.siswa.index');
 
@@ -130,12 +88,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/siswa/{id}', [AdminSiswaController::class, 'destroy'])
         ->name('admin.siswa.destroy');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA MAPEL ADMIN
-    |--------------------------------------------------------------------------
-    */
-
+    // DATA MAPEL ADMIN
     Route::get('/admin/mapel', [AdminMapelController::class, 'index'])
         ->name('admin.mapel.index');
 
@@ -148,12 +101,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/mapel/{id}', [AdminMapelController::class, 'destroy'])
         ->name('admin.mapel.destroy');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA UJIAN ADMIN
-    |--------------------------------------------------------------------------
-    */
-
+    // DATA UJIAN ADMIN
     Route::get('/admin/ujian', [AdminUjianController::class, 'index'])
         ->name('admin.ujian.index');
 
@@ -172,34 +120,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/ujian/{id}', [AdminUjianController::class, 'destroy'])
         ->name('admin.ujian.destroy');
 
-    /*
-    |--------------------------------------------------------------------------
-    | HASIL UJIAN ADMIN
-    |--------------------------------------------------------------------------
-    */
-
+    // HASIL UJIAN ADMIN
     Route::get('/admin/hasil-ujian', [AdminHasilUjianController::class, 'index'])
         ->name('admin.hasil.index');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD GURU
-    |--------------------------------------------------------------------------
-    */
-
+    // DASHBOARD GURU
     Route::get('/guru/dashboard', [DashboardController::class, 'guru'])
         ->name('guru.dashboard');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA SISWA GURU
-    |--------------------------------------------------------------------------
-    */
-
+    // DATA SISWA GURU
     Route::get('/guru/siswa', [GuruController::class, 'indexSiswa'])
         ->name('guru.siswa');
 
-    Route::get('/guru/siswa/create', [GuruController::class, 'createSiswa'])
+    Route::get('/guru/siswa/tambah', [GuruController::class, 'createSiswa'])
         ->name('guru.siswa.create');
 
     Route::post('/guru/siswa', [GuruController::class, 'storeSiswa'])
@@ -214,50 +147,35 @@ Route::middleware('auth')->group(function () {
     Route::delete('/guru/siswa/{id}', [GuruController::class, 'destroySiswa'])
         ->name('guru.siswa.destroy');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA MAPEL GURU
-    |--------------------------------------------------------------------------
-    */
-
+    // DATA MAPEL GURU
     Route::get('/guru/mapel', [GuruController::class, 'indexMapel'])
         ->name('guru.mapel');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATA UJIAN GURU
-    |--------------------------------------------------------------------------
-    */
-
+    // DATA UJIAN GURU
     Route::get('/guru/ujian', [GuruController::class, 'indexUjian'])
         ->name('guru.ujian');
 
-    /*
-    |--------------------------------------------------------------------------
-    | HASIL UJIAN GURU
-    |--------------------------------------------------------------------------
-    */
-
+    // HASIL UJIAN GURU
     Route::get('/guru/hasil', [GuruController::class, 'indexHasil'])
         ->name('guru.hasil');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD SISWA
-    |--------------------------------------------------------------------------
-    */
-
+    // DASHBOARD SISWA
     Route::get('/siswa/dashboard', [DashboardController::class, 'siswa'])
         ->name('siswa.dashboard');
 
+    // PETUNJUK UJIAN SISWA
+    Route::get('/siswa/ujian/{id}/petunjuk', [SiswaController::class, 'petunjukUjian'])
+        ->name('siswa.ujian.petunjuk');
+
+    // SIMULASI UJIAN SISWA
+    Route::get('/siswa/simulasi-ujian', function () {
+        abort_unless(Auth::user()->role === 'siswa', 403);
+        return view('siswa.simulasi-ujian');
+    })->name('siswa.simulasi-ujian');
+
 });
 
-/*
-|--------------------------------------------------------------------------
-| DASHBOARD PLATFORM
-|--------------------------------------------------------------------------
-*/
-
+// DASHBOARD PLATFORM
 Route::middleware('auth')->group(function () {
 
     Route::get('/platform/dashboard', [PlatformAuthController::class, 'dashboard'])

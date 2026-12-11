@@ -16,10 +16,6 @@ use Illuminate\Validation\Rule;
 
 class GuruController extends Controller
 {
-    // =========================================
-    // PEMERIKSAAN HAK AKSES GURU
-    // =========================================
-
     private function periksaGuru()
     {
         if (!Auth::check() || Auth::user()->role !== 'guru') {
@@ -40,9 +36,7 @@ class GuruController extends Controller
         return $guru;
     }
 
-    // =========================================
     // DATA SISWA
-    // =========================================
 
     public function indexSiswa(Request $request)
     {
@@ -179,10 +173,7 @@ class GuruController extends Controller
             ->with('success', 'Data siswa berhasil dihapus.');
     }
 
-    // =========================================
     // MATA PELAJARAN
-    // GURU HANYA MELIHAT MAPEL MILIKNYA
-    // =========================================
 
     public function indexMapel()
     {
@@ -196,47 +187,39 @@ class GuruController extends Controller
         return view('guru.mapel.index', compact('mapels'));
     }
 
-    // Pengaturan Mapel hanya boleh dilakukan Admin.
+    // Pengelolaan mapel hanya untuk admin.
 
     public function createMapel()
     {
         $this->guruLogin();
-
         abort(403, 'Guru tidak memiliki akses untuk menambahkan Mapel.');
     }
 
     public function storeMapel(Request $request)
     {
         $this->guruLogin();
-
         abort(403, 'Guru tidak memiliki akses untuk menambahkan Mapel.');
     }
 
     public function editMapel($id)
     {
         $this->guruLogin();
-
         abort(403, 'Guru tidak memiliki akses untuk mengedit Mapel.');
     }
 
     public function updateMapel(Request $request, $id)
     {
         $this->guruLogin();
-
         abort(403, 'Guru tidak memiliki akses untuk mengubah Mapel.');
     }
 
     public function destroyMapel($id)
     {
         $this->guruLogin();
-
         abort(403, 'Guru tidak memiliki akses untuk menghapus Mapel.');
     }
 
-    // =========================================
     // DATA UJIAN
-    // HANYA UJIAN DARI MAPEL MILIK GURU
-    // =========================================
 
     public function indexUjian()
     {
@@ -252,10 +235,7 @@ class GuruController extends Controller
         return view('guru.ujian.index', compact('ujians'));
     }
 
-    // =========================================
     // HASIL UJIAN
-    // HANYA HASIL DARI MAPEL MILIK GURU
-    // =========================================
 
     public function indexHasil()
     {

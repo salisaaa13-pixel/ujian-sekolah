@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Siswa;
+use App\Models\Ujian;
+use App\Models\HasilUjian;
 
 class DashboardController extends Controller
 {
     // Dashboard Guru
     public function guru()
     {
-        // Memastikan yang masuk adalah guru
         if (Auth::user()->role !== 'guru') {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
@@ -21,11 +22,24 @@ class DashboardController extends Controller
     // Dashboard Siswa
     public function siswa()
     {
-        // Memastikan yang masuk adalah siswa
         if (Auth::user()->role !== 'siswa') {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
-        return view('siswa.dashboard');
+        $siswa = Siswa::where('user_id', Auth::id())
+            ->firstOrFail();
+
+        $hasilUjians = HasilUjian::with('ujian')
+            ->where('siswa_id', $siswa->id)
+            ->latest()
+            ->get();
+
+        $ujians = collect();
+
+        return view('siswa.dashboard', compact(
+            'siswa',
+            'hasilUjians',
+            'ujians'
+        ));
     }
 }
