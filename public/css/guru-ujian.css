@@ -22,10 +22,12 @@ body {
     top: 0;
     left: 0;
     width: 260px;
+    min-width: 260px;
+    max-width: 260px;
     height: 100vh;
     background: linear-gradient(180deg, #102b53, #173e70);
     color: white;
-    padding: 25px 18px;
+    padding: 28px 20px;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -36,7 +38,8 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 5px 8px 30px;
+    padding: 5px 5px 30px;
+    flex-shrink: 0;
 }
 
 .brand-logo {
@@ -81,7 +84,7 @@ body {
     display: flex;
     align-items: center;
     gap: 13px;
-    padding: 13px 14px;
+    padding: 18px 14px;
     color: #d3e0f0;
     text-decoration: none;
     border-radius: 10px;
@@ -588,12 +591,14 @@ tbody tr:last-child td {
 /* RESPONSIVE */
 @media (max-width: 1000px) and (min-width: 701px) {
     .sidebar {
-        width: 230px;
+        width: 260px;
+        min-width: 260px;
+        max-width: 260px;
     }
 
     .main-content {
-        margin-left: 230px;
-        width: calc(100% - 230px);
+        margin-left: 260px;
+        width: calc(100% - 260px);
         padding: 25px 20px;
     }
 }
@@ -602,6 +607,8 @@ tbody tr:last-child td {
     .sidebar {
         position: relative;
         width: 100%;
+        min-width: 100%;
+        max-width: 100%;
         height: auto;
         min-height: auto;
         padding: 15px;
