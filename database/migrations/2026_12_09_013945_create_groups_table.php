@@ -21,6 +21,7 @@ return new class extends Migration
 
             $table->unique(['tenant_id', 'id']);
             $table->unique(['tenant_id', 'code']);
+            $table->index(['tenant_id', 'archived_at', 'name']);
 
             $table->foreign('tenant_id')
                 ->references('id')

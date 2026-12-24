@@ -12,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->append(\App\Http\Middleware\SetSecurityHeaders::class);
+        $middleware->alias([
+            'platform.auth' => \App\Http\Middleware\EnsurePlatformSession::class,
+            'tenant.session' => \App\Http\Middleware\EnsureTenantSession::class,
+            'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

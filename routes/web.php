@@ -1,187 +1,330 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
-
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\AttemptController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\GradingController;
+use App\Http\Controllers\GroupController;
 use App\Http\Controllers\PlatformAuthController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\GuruController;
-use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\TenantAuthController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\AdminGuruController;
-use App\Http\Controllers\AdminSiswaController;
-use App\Http\Controllers\AdminMapelController;
-use App\Http\Controllers\AdminUjianController;
-use App\Http\Controllers\AdminHasilUjianController;
-
-// HALAMAN LOGIN
+// Landing page
 Route::get('/', function () {
-    return view('auth.login');
-})->name('login');
+    return view('welcome');
+})->name('landing');
 
-// PROSES LOGIN
-Route::post('/login/admin', [AuthController::class, 'loginAdmin'])
-    ->name('login.admin');
+// Health check: liveness & readiness
+Route::get('/health/ready', function () {
+    $dbOk = true;
 
-Route::post('/login/guru', [AuthController::class, 'loginGuru'])
-    ->name('login.guru');
+    try {
+        DB::select('SELECT 1');
+    } catch (\Throwable) {
+        $dbOk = false;
+    }
 
-Route::post('/login/siswa', [AuthController::class, 'loginSiswa'])
-    ->name('login.siswa');
+    $scannerOk = true;
 
-// LOGIN PLATFORM
-Route::get('/platform/login', [PlatformAuthController::class, 'showLogin'])
-    ->name('platform.login');
+    if (config('exams.clamav_enabled', false)) {
+        $sock = @stream_socket_client(
+            'unix://' . config('exams.clamav_socket'),
+            $errno,
+            $errstr,
+            2
+        );
 
-Route::post('/platform/login', [PlatformAuthController::class, 'login'])
-    ->name('platform.login.process');
+        if (! $sock) {
+            $scannerOk = false;
+        } else {
+            fclose($sock);
+        }
+    }
 
-// ROUTE SETELAH LOGIN
-Route::middleware('auth')->group(function () {
+    return response()->json([
+        'status' => $dbOk ? 'ok' : 'degraded',
+        'database' => $dbOk ? 'ok' : 'error',
+        'upload_scanner' => $scannerOk
+            ? (config('exams.clamav_enabled') ? 'ok' : 'disabled_nonprod')
+            : 'unavailable',
+    ], $dbOk ? 200 : 503);
+})->name('health.ready');
 
-    // LOGOUT
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
+// ================================================================
+// PLATFORM ADMIN
+// ================================================================
 
-    // DASHBOARD ADMIN
-    Route::get('/admin/dashboard', function () {
-        abort_unless(Auth::user()->role === 'admin', 403);
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
+Route::prefix('platform')->name('platform.')->group(function () {
 
-    // DATA GURU ADMIN
-    Route::get('/admin/guru', [AdminGuruController::class, 'index'])
-        ->name('admin.guru.index');
+    Route::get('/login', [PlatformAuthController::class, 'showLogin'])
+        ->name('login');
 
-    Route::get('/admin/guru/create', [AdminGuruController::class, 'create'])
-        ->name('admin.guru.create');
+    Route::post('/login', [PlatformAuthController::class, 'login'])
+        ->middleware('throttle:login-platform')
+        ->name('login.process');
 
-    Route::post('/admin/guru', [AdminGuruController::class, 'store'])
-        ->name('admin.guru.store');
+    // Autentikasi Platform Admin dan TOTP
+    Route::middleware('platform.auth:false')->group(function () {
 
-    Route::get('/admin/guru/{id}/edit', [AdminGuruController::class, 'edit'])
-        ->name('admin.guru.edit');
+        Route::get('/totp/enroll', [PlatformAuthController::class, 'showTotpEnroll'])
+            ->name('totp.enroll');
 
-    Route::put('/admin/guru/{id}', [AdminGuruController::class, 'update'])
-        ->name('admin.guru.update');
+        Route::post('/totp/enroll', [PlatformAuthController::class, 'confirmTotpEnroll'])
+            ->name('totp.confirm');
 
-    Route::delete('/admin/guru/{id}', [AdminGuruController::class, 'destroy'])
-        ->name('admin.guru.destroy');
+        Route::post('/logout', [PlatformAuthController::class, 'logout'])
+            ->name('logout');
+    });
 
-    // DATA SISWA ADMIN
-    Route::get('/admin/siswa', [AdminSiswaController::class, 'index'])
-        ->name('admin.siswa.index');
+    // Halaman yang hanya dapat diakses Platform Admin terautentikasi
+    Route::middleware('platform.auth:true')->group(function () {
 
-    Route::get('/admin/siswa/create', [AdminSiswaController::class, 'create'])
-        ->name('admin.siswa.create');
+        Route::get('/dashboard', [PlatformAuthController::class, 'dashboard'])
+            ->name('dashboard');
 
-    Route::post('/admin/siswa', [AdminSiswaController::class, 'store'])
-        ->name('admin.siswa.store');
+        // Pengelolaan lembaga
+        Route::get('/tenants', [PlatformAuthController::class, 'indexTenants'])
+            ->name('tenants.index');
 
-    Route::get('/admin/siswa/{id}/edit', [AdminSiswaController::class, 'edit'])
-        ->name('admin.siswa.edit');
+        Route::get('/tenants/create', [PlatformAuthController::class, 'createTenant'])
+            ->name('tenants.create');
 
-    Route::put('/admin/siswa/{id}', [AdminSiswaController::class, 'update'])
-        ->name('admin.siswa.update');
+        Route::post('/tenants', [PlatformAuthController::class, 'storeTenant'])
+            ->middleware('throttle:admin-actions')
+            ->name('tenants.store');
 
-    Route::delete('/admin/siswa/{id}', [AdminSiswaController::class, 'destroy'])
-        ->name('admin.siswa.destroy');
+        Route::get('/tenants/{tenant}', [PlatformAuthController::class, 'showTenant'])
+            ->name('tenants.show');
 
-    // DATA MAPEL ADMIN
-    Route::get('/admin/mapel', [AdminMapelController::class, 'index'])
-        ->name('admin.mapel.index');
+        Route::post('/tenants/{tenant}/deactivate', [PlatformAuthController::class, 'deactivateTenant'])
+            ->middleware('throttle:admin-actions')
+            ->name('tenants.deactivate');
 
-    Route::post('/admin/mapel', [AdminMapelController::class, 'store'])
-        ->name('admin.mapel.store');
+        Route::post('/tenants/{tenant}/activate', [PlatformAuthController::class, 'activateTenant'])
+            ->middleware('throttle:admin-actions')
+            ->name('tenants.activate');
 
-    Route::put('/admin/mapel/{id}', [AdminMapelController::class, 'update'])
-        ->name('admin.mapel.update');
+        Route::put('/tenants/{tenant}/quota', [PlatformAuthController::class, 'adjustQuota'])
+            ->middleware('throttle:admin-actions')
+            ->name('tenants.quota');
 
-    Route::delete('/admin/mapel/{id}', [AdminMapelController::class, 'destroy'])
-        ->name('admin.mapel.destroy');
+        // Reset sandi sementara administrator lembaga
+        Route::post('/tenants/{tenant}/reset-admin-password', [PlatformAuthController::class, 'resetTenantAdminPassword'])
+            ->middleware('throttle:admin-actions')
+            ->name('tenants.reset-admin-password');
 
-    // DATA UJIAN ADMIN
-    Route::get('/admin/ujian', [AdminUjianController::class, 'index'])
-        ->name('admin.ujian.index');
+        // Reset username administrator lembaga
+        // Hanya dapat dilakukan oleh Platform Admin
+        Route::post('/tenants/{tenant}/reset-admin-username', [PlatformAuthController::class, 'resetTenantAdminUsername'])
+            ->middleware('throttle:admin-actions')
+            ->name('tenants.reset-admin-username');
 
-    Route::get('/admin/ujian/create', [AdminUjianController::class, 'create'])
-        ->name('admin.ujian.create');
-
-    Route::post('/admin/ujian', [AdminUjianController::class, 'store'])
-        ->name('admin.ujian.store');
-
-    Route::get('/admin/ujian/{id}/edit', [AdminUjianController::class, 'edit'])
-        ->name('admin.ujian.edit');
-
-    Route::put('/admin/ujian/{id}', [AdminUjianController::class, 'update'])
-        ->name('admin.ujian.update');
-
-    Route::delete('/admin/ujian/{id}', [AdminUjianController::class, 'destroy'])
-        ->name('admin.ujian.destroy');
-
-    // HASIL UJIAN ADMIN
-    Route::get('/admin/hasil-ujian', [AdminHasilUjianController::class, 'index'])
-        ->name('admin.hasil.index');
-
-    // DASHBOARD GURU
-    Route::get('/guru/dashboard', [DashboardController::class, 'guru'])
-        ->name('guru.dashboard');
-
-    // DATA SISWA GURU
-    Route::get('/guru/siswa', [GuruController::class, 'indexSiswa'])
-        ->name('guru.siswa');
-
-    Route::get('/guru/siswa/tambah', [GuruController::class, 'createSiswa'])
-        ->name('guru.siswa.create');
-
-    Route::post('/guru/siswa', [GuruController::class, 'storeSiswa'])
-        ->name('guru.siswa.store');
-
-    Route::get('/guru/siswa/{id}/edit', [GuruController::class, 'editSiswa'])
-        ->name('guru.siswa.edit');
-
-    Route::put('/guru/siswa/{id}', [GuruController::class, 'updateSiswa'])
-        ->name('guru.siswa.update');
-
-    Route::delete('/guru/siswa/{id}', [GuruController::class, 'destroySiswa'])
-        ->name('guru.siswa.destroy');
-
-    // DATA MAPEL GURU
-    Route::get('/guru/mapel', [GuruController::class, 'indexMapel'])
-        ->name('guru.mapel');
-
-    // DATA UJIAN GURU
-    Route::get('/guru/ujian', [GuruController::class, 'indexUjian'])
-        ->name('guru.ujian');
-
-    // HASIL UJIAN GURU
-    Route::get('/guru/hasil', [GuruController::class, 'indexHasil'])
-        ->name('guru.hasil');
-
-    // DASHBOARD SISWA
-    Route::get('/siswa/dashboard', [DashboardController::class, 'siswa'])
-        ->name('siswa.dashboard');
-
-    // PETUNJUK UJIAN SISWA
-    Route::get('/siswa/ujian/{id}/petunjuk', [SiswaController::class, 'petunjukUjian'])
-        ->name('siswa.ujian.petunjuk');
-
-    // SIMULASI UJIAN SISWA
-    Route::get('/siswa/simulasi-ujian', function () {
-        abort_unless(Auth::user()->role === 'siswa', 403);
-        return view('siswa.simulasi-ujian');
-    })->name('siswa.simulasi-ujian');
-
+        // Ganti sandi Platform Admin
+        Route::put('/password', [PlatformAuthController::class, 'updatePassword'])
+            ->name('password.update');
+    });
 });
 
-// DASHBOARD PLATFORM
-Route::middleware('auth')->group(function () {
+// ================================================================
+// TENANT ROUTES
+// URL: /l/{slug}/...
+// ================================================================
 
-    Route::get('/platform/dashboard', [PlatformAuthController::class, 'dashboard'])
-        ->name('platform.dashboard');
+Route::prefix('l/{slug}')->name('tenant.')->group(function () {
 
-    Route::post('/platform/logout', [PlatformAuthController::class, 'logout'])
-        ->name('platform.logout');
+    // Login tenant
+    Route::middleware('tenant.session:false')->group(function () {
 
+        Route::get('/login', [TenantAuthController::class, 'showLogin'])
+            ->name('login');
+
+        Route::post('/login', [TenantAuthController::class, 'login'])
+            ->middleware('throttle:login-tenant')
+            ->name('login.process');
+    });
+
+    // Sesi tenant terautentikasi
+    Route::middleware('tenant.session:true')->group(function () {
+
+        Route::post('/logout', [TenantAuthController::class, 'logout'])
+            ->name('logout');
+
+        Route::get('/password', [TenantAuthController::class, 'showChangePassword'])
+            ->name('password.edit');
+
+        Route::put('/password', [TenantAuthController::class, 'updatePassword'])
+            ->name('password.update');
+    });
+
+    // Sesi tenant dengan sandi permanen
+    Route::middleware(['tenant.session:true', 'password.changed'])->group(function () {
+
+        Route::get('/', [ExamController::class, 'home'])
+            ->name('home');
+
+        // Admin: Users
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        Route::get('/users/create', [UserController::class, 'create'])
+            ->name('users.create');
+
+        Route::post('/users', [UserController::class, 'store'])
+            ->middleware('throttle:admin-actions')
+            ->name('users.store');
+
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])
+            ->name('users.edit');
+
+        Route::put('/users/{user}', [UserController::class, 'update'])
+            ->middleware('throttle:admin-actions')
+            ->name('users.update');
+
+        Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
+            ->middleware('throttle:admin-actions')
+            ->name('users.reset-password');
+
+        Route::post('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])
+            ->middleware('throttle:admin-actions')
+            ->name('users.toggle-active');
+
+        // Admin: Groups & CSV Participant Import
+        Route::get('/groups', [GroupController::class, 'index'])
+            ->name('groups.index');
+
+        Route::post('/groups', [GroupController::class, 'store'])
+            ->middleware('throttle:admin-actions')
+            ->name('groups.store');
+
+        Route::get('/groups/{group}', [GroupController::class, 'show'])
+            ->name('groups.show');
+
+        Route::post('/groups/{group}/members', [GroupController::class, 'addMember'])
+            ->name('groups.members.add');
+
+        Route::delete('/groups/{group}/members/{student}', [GroupController::class, 'removeMember'])
+            ->name('groups.members.remove');
+
+        Route::post('/groups/{group}/toggle-archive', [GroupController::class, 'toggleArchive'])
+            ->name('groups.toggle-archive');
+
+        Route::get('/import-participants', [GroupController::class, 'showImport'])
+            ->name('import.show');
+
+        Route::post('/import-participants/preview', [GroupController::class, 'previewImport'])
+            ->name('import.preview');
+
+        Route::post('/import-participants/commit', [GroupController::class, 'commitImport'])
+            ->middleware('throttle:admin-actions')
+            ->name('import.commit');
+
+        // Staff: Exams CRUD, Questions, Preview, Publish, Cancel, Copy, Archive, Monitor
+        Route::get('/exams', [ExamController::class, 'index'])
+            ->name('exams.index');
+
+        Route::get('/exams/create', [ExamController::class, 'create'])
+            ->name('exams.create');
+
+        Route::post('/exams', [ExamController::class, 'store'])
+            ->name('exams.store');
+
+        Route::get('/exams/{exam}/edit', [ExamController::class, 'edit'])
+            ->name('exams.edit');
+
+        Route::put('/exams/{exam}', [ExamController::class, 'update'])
+            ->name('exams.update');
+
+        Route::post('/exams/{exam}/questions', [ExamController::class, 'storeQuestion'])
+            ->name('exams.questions.store');
+
+        Route::delete('/exams/{exam}/questions/{question}', [ExamController::class, 'destroyQuestion'])
+            ->name('exams.questions.destroy');
+
+        Route::get('/exams/{exam}/preview', [ExamController::class, 'preview'])
+            ->name('exams.preview');
+
+        Route::post('/exams/{exam}/publish', [ExamController::class, 'publish'])
+            ->name('exams.publish');
+
+        Route::post('/exams/{exam}/cancel', [ExamController::class, 'cancel'])
+            ->name('exams.cancel');
+
+        Route::post('/exams/{exam}/copy', [ExamController::class, 'copy'])
+            ->name('exams.copy');
+
+        Route::post('/exams/{exam}/toggle-archive', [ExamController::class, 'toggleArchive'])
+            ->name('exams.toggle-archive');
+
+        Route::get('/exams/{exam}/monitor', [ExamController::class, 'monitor'])
+            ->name('exams.monitor');
+
+        Route::get('/exams/{exam}/monitor/data', [ExamController::class, 'monitorData'])
+            ->name('exams.monitor.data');
+
+        // Grading, Results Release/Withdraw, CSV Export, Audit
+        Route::get('/exams/{exam}/attempts/{attempt}/grade', [GradingController::class, 'showAttempt'])
+            ->name('exams.grade');
+
+        Route::post('/exams/{exam}/attempts/{attempt}/answers/{answer}/grade', [GradingController::class, 'gradeEssay'])
+            ->name('exams.grade.essay');
+
+        Route::post('/exams/{exam}/results/release', [GradingController::class, 'release'])
+            ->name('exams.results.release');
+
+        Route::post('/exams/{exam}/results/withdraw', [GradingController::class, 'withdraw'])
+            ->name('exams.results.withdraw');
+
+        Route::get('/exams/{exam}/export-csv', [GradingController::class, 'exportCsv'])
+            ->name('exams.export');
+
+        Route::get('/exams/{exam}/audit', [GradingController::class, 'audit'])
+            ->name('exams.audit');
+
+        Route::get('/audit', [GradingController::class, 'audit'])
+            ->name('audit');
+
+        // Student Delivery Contract
+        Route::get('/exams/{exam}/instructions', [AttemptController::class, 'instructions'])
+            ->name('exams.instructions');
+
+        Route::post('/exams/{exam}/start', [AttemptController::class, 'start'])
+            ->name('exams.start');
+
+        Route::get('/attempts/{attempt}', [AttemptController::class, 'show'])
+            ->middleware('throttle:attempt-read')
+            ->name('attempts.show');
+
+        Route::get('/attempts/{attempt}/state', [AttemptController::class, 'state'])
+            ->middleware('throttle:attempt-read')
+            ->name('attempts.state');
+
+        Route::put('/attempts/{attempt}/answers/{question}', [AttemptController::class, 'saveAnswer'])
+            ->middleware('throttle:attempt-save')
+            ->name('attempts.answers.save');
+
+        Route::post('/attempts/{attempt}/submit', [AttemptController::class, 'submit'])
+            ->name('attempts.submit');
+
+        Route::get('/exams/{exam}/result', [AttemptController::class, 'result'])
+            ->name('exams.result');
+
+        // Attachments
+        Route::post('/attachments/reservations', [AttachmentController::class, 'reserve'])
+            ->middleware('throttle:upload-init')
+            ->name('attachments.reserve');
+
+        Route::post('/attachments/{attachment}/upload', [AttachmentController::class, 'upload'])
+            ->name('attachments.upload');
+
+        Route::get('/attachments/{attachment}/status', [AttachmentController::class, 'status'])
+            ->name('attachments.status');
+
+        Route::match(['GET', 'HEAD'], '/attachments/{attachment}/content', [AttachmentController::class, 'content'])
+            ->name('attachments.content');
+
+        Route::delete('/attachments/{attachment}/reservation', [AttachmentController::class, 'cancelReservation'])
+            ->name('attachments.cancel');
+    });
 });

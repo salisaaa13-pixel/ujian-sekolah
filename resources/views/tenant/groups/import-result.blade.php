@@ -1,0 +1,9 @@
+<x-layout :title="'Hasil Impor Peserta — '.$tenant->name" :tenant="$tenant">
+    <div class="card"><h1>Impor Peserta Berhasil</h1><div class="alert alert-warning"><strong>Simpan atau serahkan kredensial berikut sekarang.</strong> Sandi sementara hanya ditampilkan pada halaman hasil ini dan tidak disimpan sebagai arsip yang dapat dibuka kembali. Setiap peserta wajib mengganti sandi saat login pertama.</div>
+        <p>Total akun dibuat: <strong>{{ count($credentials) }}</strong></p><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Kode Peserta</th><th>Kelompok</th><th>Sandi Sementara</th></tr></thead><tbody>@foreach($credentials as $credential)<tr><td>{{ $credential['name'] }}</td><td class="mono">{{ $credential['username'] }}</td><td>{{ $credential['student_code'] }}</td><td>{{ $credential['group_code'] ?: '—' }}</td><td class="mono">{{ $credential['temporary_password'] }}</td></tr>@endforeach</tbody></table></div>
+        <div class="actions" style="margin-top:16px"><button type="button" class="btn btn-primary" onclick="downloadCredentials()">Unduh Kredensial CSV</button><a class="btn btn-secondary" href="{{ route('tenant.users.index',['slug'=>$tenant->slug]) }}">Lihat Akun</a><a class="btn btn-secondary" href="{{ route('tenant.groups.index',['slug'=>$tenant->slug]) }}">Kelompok</a></div>
+    </div>
+    <script>
+    function downloadCredentials(){const rows=[['nama','username','kode_peserta','kode_kelompok','sandi_sementara'],@json($credentials).map(x=>[x.name,x.username,x.student_code,x.group_code||'',x.temporary_password])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='kredensial-peserta.csv';a.click();URL.revokeObjectURL(url);}
+    </script>
+</x-layout>
